@@ -104,7 +104,7 @@ Create a Vercel project with `frontend` as its Root Directory, `npm run build` a
 
 | Variable | Value |
 | --- | --- |
-| `VITE_API_URL` | `https://<your-render-service>.onrender.com/api` |
+| `VITE_API_URL` | `https://smartduty.onrender.com/api` |
 
 Set the variable before building/deploying. Vite embeds it in the production bundle; the frontend deliberately has no localhost fallback in production. Redeploy after changing it.
 

@@ -1,11 +1,9 @@
 import axios from 'axios';
 
-const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() ||
-  (import.meta.env.DEV ? 'http://localhost:5000/api' : '');
+const productionApiUrl = 'https://smartduty.onrender.com/api';
 
-if (!apiBaseUrl) {
-  throw new Error('VITE_API_URL is required in production and must point to the deployed API ending in /api.');
-}
+const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() ||
+  (import.meta.env.DEV ? 'http://localhost:5000/api' : productionApiUrl);
 
 const api = axios.create({
   baseURL: apiBaseUrl.replace(/\/+$/, ''),
