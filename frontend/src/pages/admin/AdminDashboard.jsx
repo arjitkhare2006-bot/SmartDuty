@@ -31,7 +31,7 @@ export default function AdminDashboard() {
     { title: 'Upcoming assignments', value: pending, icon: CalendarClock, tone: 'amber', note: 'Today and coming up' }
   ];
 
-  return <div className="page-wrap">
+  return <div className="page-wrap home-dashboard">
     <PageHeading eyebrow="TEAM OVERVIEW" title={`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, ${user.name.split(' ')[0]}`} description="Here’s what’s happening across your team today." action={<Link className="button button-primary" to="/admin/duties"><CalendarDays size={17} /> Assign a duty</Link>} />
     {state.loading ? <Loading /> : state.error ? <ErrorState message={state.error} onRetry={load} /> : <>
       <div className="stats-grid">{stats.map(({ title, value, icon: Icon, tone, note }) => <div className="stat-card" key={title}><div className={`stat-icon ${tone}`}><Icon size={19} /></div><div className="stat-title">{title}</div><div className="stat-value">{value}</div><div className="stat-note">{note}</div></div>)}</div>

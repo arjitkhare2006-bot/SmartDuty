@@ -23,7 +23,7 @@ export default function EmployeeDashboard() {
   const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(new Date());
   const firstName = user.name.split(' ')[0];
 
-  return <div className="page-wrap employee-page">
+  return <div className="page-wrap employee-page home-dashboard">
     <PageHeading eyebrow="YOUR WORKSPACE" title={`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, ${firstName}`} description={`It’s ${weekday} — here’s your schedule and what’s coming up.`} action={<div className="employee-id-chip"><span>EMPLOYEE ID</span><strong>{user.employeeId}</strong></div>} />
     {state.loading ? <Loading /> : state.error ? <ErrorState message={state.error} onRetry={load} /> : <>
       <section className={`today-duty-card ${todayDuty ? 'has-duty' : ''}`}>

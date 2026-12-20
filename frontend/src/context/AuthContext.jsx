@@ -8,20 +8,25 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('smartduty_token');
+    const token = localStorage.getItem('smartduty_token') || sessionStorage.getItem('smartduty_token');
     if (!token) {
       setLoading(false);
       return;
     }
     api.get('/auth/me')
       .then(({ data }) => setUser(data.user))
-      .catch(() => localStorage.removeItem('smartduty_token'))
+      .catch(() => {
+        localStorage.removeItem('smartduty_token');
+        sessionStorage.removeItem('smartduty_token');
+      })
       .finally(() => setLoading(false));
   }, []);
 
-  async function establishSession(request) {
+  async function establishSession(request, remember = true) {
     const { data } = await request;
-    localStorage.setItem('smartduty_token', data.token);
+    localStorage.removeItem('smartduty_token');
+    sessionStorage.removeItem('smartduty_token');
+    (remember ? localStorage : sessionStorage).setItem('smartduty_token', data.token);
     setUser(data.user);
     return data.user;
   }
@@ -36,14 +41,16 @@ export function AuthProvider({ children }) {
     user,
     loading,
     updateProfile,
-    login: (email, password, role) => establishSession(
-      api.post(role === 'admin' ? '/auth/admin/login' : '/auth/login', { email, password })
+    login: (email, password, role, remember = true) => establishSession(
+      api.post(role === 'admin' ? '/auth/admin/login' : '/auth/login', { email, password }),
+      remember
     ),
     register: (payload, role) => establishSession(
       api.post(role === 'admin' ? '/auth/admin/register' : '/auth/register', payload)
     ),
     logout() {
       localStorage.removeItem('smartduty_token');
+      sessionStorage.removeItem('smartduty_token');
       setUser(null);
     }
   }), [user, loading]);
