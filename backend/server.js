@@ -23,7 +23,8 @@ const allowedOrigins = new Set([
 ]);
 app.use(cors({
   origin(origin, callback) {
-    callback(null, !origin || allowedOrigins.has(origin));
+    const isSmartDutyPreview = /^https:\/\/smart-duty-[a-z0-9-]+-arjit-khare\.vercel\.app$/i.test(origin || '');
+    callback(null, !origin || allowedOrigins.has(origin) || isSmartDutyPreview);
   },
   methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

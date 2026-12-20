@@ -2,11 +2,13 @@ import axios from 'axios';
 
 const productionApiUrl = 'https://smartduty.onrender.com/api';
 
-const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() ||
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim() ||
   (import.meta.env.DEV ? 'http://localhost:5000/api' : productionApiUrl);
+const trimmedApiUrl = configuredApiUrl.replace(/\/+$/, '');
+const apiBaseUrl = /\/api$/i.test(trimmedApiUrl) ? trimmedApiUrl : `${trimmedApiUrl}/api`;
 
 const api = axios.create({
-  baseURL: apiBaseUrl.replace(/\/+$/, ''),
+  baseURL: apiBaseUrl,
   withCredentials: false,
   headers: { 'Content-Type': 'application/json' }
 });

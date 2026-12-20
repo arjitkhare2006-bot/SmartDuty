@@ -75,7 +75,7 @@ There is no public role field: the API selects the employee role for employee re
 
 ## Deploy to Render and Vercel
 
-The backend uses bearer-token authentication, not cookies. Axios sends the JWT in the `Authorization` header, so cross-origin credentials are disabled. The API CORS allowlist includes the production Vercel origin above, supports comma-separated `CLIENT_ORIGINS` (and the older `CLIENT_ORIGIN` variable), and handles OPTIONS preflight requests.
+The backend uses bearer-token authentication, not cookies. Axios sends the JWT in the `Authorization` header, so cross-origin credentials are disabled. The API CORS allowlist includes the production Vercel origin and SmartDuty Vercel preview deployments under the `arjit-khare` account, supports comma-separated `CLIENT_ORIGINS` (and the older `CLIENT_ORIGIN` variable), and handles OPTIONS preflight requests.
 
 ### Render backend
 
