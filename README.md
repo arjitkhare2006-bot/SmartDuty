@@ -26,7 +26,7 @@ SmartDuty is an employee duty management application with a React/Vite frontend 
    - Set `MONGODB_URI` to your local MongoDB URL or Atlas connection string.
    - Set `JWT_SECRET` to a long, random private value.
    - Set `ADMIN_REGISTRATION_KEY` to a private value that you share only with administrators.
-   - Keep `CLIENT_ORIGIN=http://localhost:5173` for local development.
+   - Set `CLIENT_ORIGINS=http://localhost:5173,https://smart-duty-phi.vercel.app` for local and production frontend access. Separate multiple origins with commas.
 5. Start the API:
 
    ```powershell
@@ -73,6 +73,51 @@ There is no public role field: the API selects the employee role for employee re
 
 `DELETE /api/employees/:id` deactivates the account instead of erasing employee or duty history.
 
+## Deploy to Render and Vercel
+
+The backend uses bearer-token authentication, not cookies. Axios sends the JWT in the `Authorization` header, so cross-origin credentials are disabled. The API CORS allowlist includes the production Vercel origin above, supports comma-separated `CLIENT_ORIGINS` (and the older `CLIENT_ORIGIN` variable), and handles OPTIONS preflight requests.
+
+### Render backend
+
+Create a Web Service with the repository's `backend` directory as its Root Directory:
+
+- Build command: `npm install`
+- Start command: `npm start`
+- Runtime: Node.js 20 or newer
+
+Configure these Render environment variables (keep credentials private):
+
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | MongoDB Atlas connection string; ensure Atlas Network Access permits the Render service |
+| `JWT_SECRET` | Long, random secret |
+| `JWT_EXPIRES_IN` | `1d` (optional; this is the default) |
+| `ADMIN_REGISTRATION_KEY` | Private admin registration key |
+| `CLIENT_ORIGINS` | `https://smart-duty-phi.vercel.app` (add any other allowed origins comma-separated) |
+
+Render supplies `PORT`; the server listens on that value. After deployment, verify `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok"}`.
+
+### Vercel frontend
+
+Create a Vercel project with `frontend` as its Root Directory, `npm run build` as its Build Command, and `dist` as its Output Directory. Set this environment variable for Production (and Preview if desired):
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_URL` | `https://<your-render-service>.onrender.com/api` |
+
+Set the variable before building/deploying. Vite embeds it in the production bundle; the frontend deliberately has no localhost fallback in production. Redeploy after changing it.
+
+For local development, copy each `.env.example` to `.env`. The backend example allows localhost and the production Vercel site; the frontend example points to the local API.
+
+## Production checks
+
+1. Check Render logs for `MongoDB connected` and `SmartDuty API listening on port ...`.
+2. Open the Render `/api/health` URL.
+3. In browser DevTools, an OPTIONS preflight to `/api/auth/register` should return 204 and include the Vercel origin, `Authorization`, and `Content-Type` in its CORS response headers.
+4. Register an employee, then confirm a duplicate email returns 409 and a valid login returns a token.
+5. Register an administrator using the configured registration key and confirm admin-only API routes reject employee tokens.
+
 ## Build
 
-From `smartduty/frontend`, run `npm run build`. The production static site is generated in `frontend/dist`; deploy it separately from the API and set `VITE_API_URL` to the deployed API base URL at build time. Configure the API's `CLIENT_ORIGIN` to the deployed frontend origin.
+From `frontend`, run `npm run build`. The production static site is generated in `frontend/dist`; set `VITE_API_URL` to the deployed Render API base URL before building.

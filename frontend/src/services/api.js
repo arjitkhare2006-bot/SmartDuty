@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() ||
+  (import.meta.env.DEV ? 'http://localhost:5000/api' : '');
+
+if (!apiBaseUrl) {
+  throw new Error('VITE_API_URL is required in production and must point to the deployed API ending in /api.');
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: apiBaseUrl.replace(/\/+$/, ''),
+  withCredentials: false,
   headers: { 'Content-Type': 'application/json' }
 });
 

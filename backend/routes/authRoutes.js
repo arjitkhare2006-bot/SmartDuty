@@ -22,7 +22,9 @@ router.post('/register', [
   nameRule,
   emailRule,
   passwordRule,
-  body('mobile').optional({ values: 'falsy' }).trim().isLength({ max: 30 }),
+  body('mobile').optional({ values: 'falsy' }).trim()
+    .matches(/^\+?[0-9\s().-]{7,30}$/)
+    .withMessage('Enter a valid mobile number'),
   validate
 ], registerEmployee);
 router.post('/login', [emailRule, passwordRule, validate], (req, res, next) => {
