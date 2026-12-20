@@ -71,4 +71,18 @@ function me(req, res) {
   res.json({ user: publicUser(req.user) });
 }
 
-module.exports = { registerEmployee, registerAdmin, login, me };
+async function updateMe(req, res, next) {
+  try {
+    for (const field of ['name', 'mobile']) {
+      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+        req.user[field] = req.body[field];
+      }
+    }
+    await req.user.save();
+    res.json({ user: publicUser(req.user) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { registerEmployee, registerAdmin, login, me, updateMe };

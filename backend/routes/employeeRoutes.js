@@ -1,5 +1,6 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { authenticate, requireRole } = require('../middleware/auth');
 
@@ -11,6 +12,30 @@ const validate = (req, res, next) => {
 };
 
 router.use(authenticate, requireRole('admin'));
+
+router.post('/', [
+  body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2–100 characters'),
+  body('email').trim().isEmail().withMessage('Enter a valid email address').normalizeEmail(),
+  body('mobile').optional({ values: 'falsy' }).trim().isLength({ max: 30 }),
+  body('password').isLength({ min: 8, max: 128 }).withMessage('Password must be 8–128 characters'),
+  validate
+], async (req, res, next) => {
+  try {
+    const password = await bcrypt.hash(req.body.password, 12);
+    const employee = await User.create({
+      name: req.body.name,
+      email: req.body.email,
+      mobile: req.body.mobile,
+      password,
+      role: 'employee'
+    });
+    const employeeData = employee.toObject();
+    delete employeeData.password;
+    res.status(201).json({ employee: employeeData });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.get('/', async (req, res, next) => {
   try {

@@ -1,6 +1,6 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
-const { registerEmployee, registerAdmin, login, me } = require('../controllers/authController');
+const { registerEmployee, registerAdmin, login, me, updateMe } = require('../controllers/authController');
 const { authenticate } = require('../middleware/auth');
 
 const router = express.Router();
@@ -30,5 +30,11 @@ router.post('/login', [emailRule, passwordRule, validate], (req, res, next) => {
   login(req, res, next);
 });
 router.get('/me', authenticate, me);
+router.put('/me', [
+  authenticate,
+  body('name').optional().trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2–100 characters'),
+  body('mobile').optional().trim().isLength({ max: 30 }).withMessage('Mobile number must be 30 characters or fewer'),
+  validate
+], updateMe);
 
 module.exports = router;

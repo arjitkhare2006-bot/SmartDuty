@@ -29,6 +29,13 @@ export function localDateKey(value = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+export function dutyStatus(duty, today = localDateKey()) {
+  const date = dateKey(duty.dutyDate);
+  if (date < today) return 'Completed';
+  if (date > today) return 'Upcoming';
+  return 'Assigned';
+}
+
 export function dateLabel(date, options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) {
   const value = date instanceof Date ? date : new Date(`${String(date).slice(0, 10)}T12:00:00`);
   return new Intl.DateTimeFormat('en', options).format(value);

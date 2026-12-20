@@ -51,7 +51,7 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
 
 1. Register the first admin from the registration screen, select **Administrator**, and enter the `ADMIN_REGISTRATION_KEY` configured in the backend. The backend rejects admin registration if this key is not configured or does not match.
 2. Share the app URL with employees so they can register employee accounts. An employee ID is generated automatically.
-3. Sign in as an admin to manage employee accounts and create, update, and remove schedules.
+3. Sign in as an admin to add employee accounts, manage employee details and access, and create, update, and remove schedules. When adding an employee, provide them their initial password securely.
 4. Employees sign in with their own credentials to view their current, upcoming, and previous duties.
 
 There is no public role field: the API selects the employee role for employee registration, and the admin registration route verifies the private key before creating an admin. Deactivating an employee preserves their history and prevents sign-in. Duty endpoints scope employee reads to the authenticated employee.
@@ -64,8 +64,9 @@ There is no public role field: the API selects the employee role for employee re
 | POST | `/api/auth/login` | Employee login |
 | POST | `/api/auth/admin/register` | Admin registration key required |
 | POST | `/api/auth/admin/login` | Admin login |
-| GET | `/api/auth/me` | Authenticated |
-| GET, PUT, DELETE | `/api/employees`, `/api/employees/:id` | Admin |
+| GET, PUT | `/api/auth/me` | Authenticated; view or update own name and mobile |
+| GET, POST | `/api/employees` | Admin; list or create employee accounts |
+| GET, PUT, DELETE | `/api/employees/:id` | Admin; read, update, or deactivate an employee |
 | POST, GET | `/api/duties` | Admin create; admin or own employee list |
 | GET | `/api/duties/my` | Employee's own schedule |
 | GET, PUT, DELETE | `/api/duties/:id` | Admin; employees may read only their own |

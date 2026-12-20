@@ -9,6 +9,7 @@ import Employees from './pages/admin/Employees';
 import Duties from './pages/admin/Duties';
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
 import EmployeeSchedule from './pages/employee/EmployeeSchedule';
+import Profile from './pages/Profile';
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -29,6 +30,9 @@ function App() {
     <Route path="/employee" element={<ProtectedRoute role="employee"><AppLayout /></ProtectedRoute>}>
       <Route index element={<EmployeeDashboard />} />
       <Route path="schedule" element={<EmployeeSchedule />} />
+    </Route>
+    <Route path="/profile" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+      <Route index element={<Profile />} />
     </Route>
     <Route path="*" element={<HomeRedirect />} />
   </Routes>;

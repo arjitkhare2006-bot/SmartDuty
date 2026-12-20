@@ -26,9 +26,16 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function updateProfile(payload) {
+    const { data } = await api.put('/auth/me', payload);
+    setUser(data.user);
+    return data.user;
+  }
+
   const value = useMemo(() => ({
     user,
     loading,
+    updateProfile,
     login: (email, password, role) => establishSession(
       api.post(role === 'admin' ? '/auth/admin/login' : '/auth/login', { email, password })
     ),

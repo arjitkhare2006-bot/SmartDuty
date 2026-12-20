@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Bell, CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, Moon, Sun, Users, X } from 'lucide-react';
+import { Bell, CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, Moon, Sun, UserRound, Users, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
@@ -22,11 +22,13 @@ export default function AppLayout() {
     ? [
       { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
       { to: '/admin/employees', label: 'Employees', icon: Users },
-      { to: '/admin/duties', label: 'Duty schedules', icon: CalendarDays }
+      { to: '/admin/duties', label: 'Duty schedules', icon: CalendarDays },
+      { to: '/profile', label: 'My profile', icon: UserRound }
     ]
     : [
       { to: '/employee', label: 'My dashboard', icon: LayoutDashboard, end: true },
-      { to: '/employee/schedule', label: 'My schedule', icon: ClipboardList }
+      { to: '/employee/schedule', label: 'My schedule', icon: ClipboardList },
+      { to: '/profile', label: 'My profile', icon: UserRound }
     ];
 
   function signOut() {

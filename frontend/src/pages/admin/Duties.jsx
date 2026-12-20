@@ -2,15 +2,18 @@ import { CalendarDays, Clock3, Pencil, Plus, Search, Trash2, X } from 'lucide-re
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../components/Toast';
-import { DutyTime, EmptyState, ErrorState, Loading, PageHeading, dateKey, dateLabel } from '../../components/Ui';
+import { DutyTime, EmptyState, ErrorState, Loading, PageHeading, dateKey, dutyStatus, localDateKey, dateLabel } from '../../components/Ui';
 
 const initialForm = { employeeId: '', dutyDate: '', startTime: '09:00', endTime: '17:00', shift: 'Morning', instructions: '' };
 export default function Duties() {
   const [duties, setDuties] = useState([]);
   const [employees, setEmployees] = useState([]);
+  const [allEmployees, setAllEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [employeeFilter, setEmployeeFilter] = useState('');
+  const [dateFilter, setDateFilter] = useState('');
   const [form, setForm] = useState(initialForm);
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -22,6 +25,7 @@ export default function Duties() {
     try {
       const [dutyResponse, employeeResponse] = await Promise.all([api.get('/duties'), api.get('/employees')]);
       setDuties(dutyResponse.data.duties);
+      setAllEmployees(employeeResponse.data.employees);
       setEmployees(employeeResponse.data.employees.filter((employee) => employee.isActive));
     } catch (requestError) { setError(getErrorMessage(requestError)); }
     finally { setLoading(false); }
@@ -62,13 +66,18 @@ export default function Duties() {
       toast('Duty schedule deleted');
     } catch (requestError) { toast(getErrorMessage(requestError), 'error'); }
   }
-  const filtered = duties.filter((duty) => `${duty.employeeId?.name || ''} ${duty.employeeId?.employeeId || ''}`.toLowerCase().includes(search.toLowerCase()));
+  const filtered = duties.filter((duty) =>
+    `${duty.employeeId?.name || ''} ${duty.employeeId?.employeeId || ''}`.toLowerCase().includes(search.toLowerCase()) &&
+    (!employeeFilter || (duty.employeeId?._id || duty.employeeId) === employeeFilter) &&
+    (!dateFilter || dateKey(duty.dutyDate) === dateFilter)
+  );
 
   return <div className="page-wrap">
     <PageHeading eyebrow="SCHEDULING" title="Duty schedules" description="Assign, review, and update your team’s shifts." action={<a className="button button-primary" href="#duty-form"><Plus size={17} /> New assignment</a>} />
     <div className="duties-layout">
-      <section className="panel duty-list-panel"><div className="list-toolbar"><div><h2>All schedules</h2><p>{duties.length} assignments</p></div><div className="search-box search-compact"><Search size={16} /><input aria-label="Search schedules" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find an employee…" /></div></div>
-        {loading ? <Loading /> : error ? <ErrorState message={error} onRetry={load} /> : filtered.length ? <div className="table-scroll"><table><thead><tr><th>EMPLOYEE</th><th>DATE</th><th>SHIFT & HOURS</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{filtered.map((duty) => <tr key={duty._id}><td><div className="person-cell"><div className="avatar avatar-table">{duty.employeeId?.name?.slice(0, 1) || '?'}</div><div><strong>{duty.employeeId?.name || 'Employee'}</strong><span>{duty.employeeId?.employeeId}</span></div></div></td><td>{dateLabel(duty.dutyDate)}</td><td><span className="shift-pill">{duty.shift}</span><div className="table-time"><DutyTime duty={duty} /></div></td><td><div className="row-actions"><button className="icon-button" aria-label="Edit duty" onClick={() => beginEdit(duty)}><Pencil size={16} /></button><button className="icon-button danger-icon" aria-label="Delete duty" onClick={() => remove(duty)}><Trash2 size={16} /></button></div></td></tr>)}</tbody></table></div> : <EmptyState title="No duty schedules found" text={search ? 'Try a different employee name or ID.' : 'Create an assignment using the form.'} />}
+      <section className="panel duty-list-panel"><div className="list-toolbar"><div><h2>All schedules</h2><p>{filtered.length} of {duties.length} assignments</p></div><div className="search-box search-compact"><Search size={16} /><input aria-label="Search schedules" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find an employee…" /></div></div>
+        <div className="duty-filter-row"><label>Employee<select aria-label="Filter by employee" value={employeeFilter} onChange={(event) => setEmployeeFilter(event.target.value)}><option value="">All employees</option>{allEmployees.map((employee) => <option key={employee._id} value={employee._id}>{employee.name}</option>)}</select></label><label>Date<input aria-label="Filter by date" type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} /></label>{(employeeFilter || dateFilter) && <button className="text-link filter-clear" onClick={() => { setEmployeeFilter(''); setDateFilter(''); }}>Clear filters</button>}</div>
+        {loading ? <Loading /> : error ? <ErrorState message={error} onRetry={load} /> : filtered.length ? <div className="table-scroll"><table><thead><tr><th>EMPLOYEE</th><th>DATE</th><th>SHIFT & HOURS</th><th>STATUS</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{filtered.map((duty) => { const status = dutyStatus(duty, localDateKey()); return <tr key={duty._id}><td><div className="person-cell"><div className="avatar avatar-table">{duty.employeeId?.name?.slice(0, 1) || '?'}</div><div><strong>{duty.employeeId?.name || 'Employee'}</strong><span>{duty.employeeId?.employeeId}</span></div></div></td><td>{dateLabel(duty.dutyDate)}</td><td><span className="shift-pill">{duty.shift}</span><div className="table-time"><DutyTime duty={duty} /></div></td><td><span className={`status-pill status-${status.toLowerCase()}`}>{status}</span></td><td><div className="row-actions"><button className="icon-button" aria-label="Edit duty" onClick={() => beginEdit(duty)}><Pencil size={16} /></button><button className="icon-button danger-icon" aria-label="Delete duty" onClick={() => remove(duty)}><Trash2 size={16} /></button></div></td></tr>; })}</tbody></table></div> : <EmptyState title="No duty schedules found" text={search || employeeFilter || dateFilter ? 'Try changing or clearing the filters.' : 'Create an assignment using the form.'} />}
       </section>
       <section className="panel assign-panel" id="duty-form"><div className="panel-heading"><div><span className="eyebrow">{editing ? 'UPDATE' : 'ASSIGNMENT'}</span><h2>{editing ? 'Edit duty' : 'Assign a duty'}</h2><p>Set an employee’s shift details.</p></div><div className="form-heading-icon"><CalendarDays size={20} /></div></div>
         <form className="form-stack" onSubmit={save}>

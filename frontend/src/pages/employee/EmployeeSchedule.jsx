@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../services/api';
-import { DutyTime, EmptyState, ErrorState, Loading, PageHeading, dateKey, localDateKey, dateLabel } from '../../components/Ui';
+import { DutyTime, EmptyState, ErrorState, Loading, PageHeading, dateKey, dutyStatus, localDateKey, dateLabel } from '../../components/Ui';
 
 export default function EmployeeSchedule() {
   const [duties, setDuties] = useState([]);
@@ -42,7 +42,7 @@ export default function EmployeeSchedule() {
         {!monthDuties.length && <div className="calendar-empty-month"><CalendarDays size={17} /> No duties assigned for this month.</div>}
       </section>
       <section className="panel history-panel"><div className="panel-heading"><div><h2>Previous duties</h2><p>Your completed duty history</p></div></div>
-        {pastDuties.length ? <div className="table-scroll"><table><thead><tr><th>DATE</th><th>SHIFT</th><th>HOURS</th><th>INSTRUCTIONS</th></tr></thead><tbody>{pastDuties.map((duty) => <tr key={duty._id}><td>{dateLabel(duty.dutyDate)}</td><td><span className="shift-pill">{duty.shift}</span></td><td><DutyTime duty={duty} /></td><td className="instruction-cell">{duty.instructions || '—'}</td></tr>)}</tbody></table></div> : <EmptyState title="No previous duties" text="Completed assignments will be listed here." />}
+        {pastDuties.length ? <div className="table-scroll"><table><thead><tr><th>DATE</th><th>SHIFT</th><th>HOURS</th><th>STATUS</th><th>INSTRUCTIONS</th></tr></thead><tbody>{pastDuties.map((duty) => <tr key={duty._id}><td>{dateLabel(duty.dutyDate)}</td><td><span className="shift-pill">{duty.shift}</span></td><td><DutyTime duty={duty} /></td><td><span className="status-pill status-completed">{dutyStatus(duty, todayKey)}</span></td><td className="instruction-cell">{duty.instructions || '—'}</td></tr>)}</tbody></table></div> : <EmptyState title="No previous duties" text="Completed assignments will be listed here." />}
       </section>
     </>}
   </div>;

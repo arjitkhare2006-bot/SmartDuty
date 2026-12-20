@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { DutyTime, EmptyState, ErrorState, Loading, PageHeading, dateKey, localDateKey, dateLabel } from '../../components/Ui';
+import { DutyTime, EmptyState, ErrorState, Loading, PageHeading, dateKey, dutyStatus, localDateKey, dateLabel } from '../../components/Ui';
 
 export default function EmployeeDashboard() {
   const { user } = useAuth();
@@ -34,11 +34,11 @@ export default function EmployeeDashboard() {
       </section>
       <div className="employee-sections">
         <section className="panel schedule-panel"><div className="panel-heading"><div><h2>Coming up</h2><p>Your next scheduled shifts</p></div><Link to="/employee/schedule" className="text-link">Full schedule <ArrowRight size={15} /></Link></div>
-          {upcoming.length ? <div className="upcoming-list">{upcoming.map((duty) => <div className="upcoming-item" key={duty._id}><div className="date-tile"><span>{new Intl.DateTimeFormat('en', { month: 'short' }).format(new Date(duty.dutyDate))}</span><strong>{new Intl.DateTimeFormat('en', { day: '2-digit' }).format(new Date(duty.dutyDate))}</strong></div><div className="upcoming-copy"><strong>{duty.shift} shift</strong><span><DutyTime duty={duty} /></span></div><span className="upcoming-weekday">{new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date(duty.dutyDate))}</span></div>)}</div> : <EmptyState title="Nothing scheduled yet" text="Upcoming assignments from your admin will show up here." />}
+          {upcoming.length ? <div className="upcoming-list">{upcoming.map((duty) => <div className="upcoming-item" key={duty._id}><div className="date-tile"><span>{dateLabel(duty.dutyDate, { month: 'short' })}</span><strong>{dateLabel(duty.dutyDate, { day: '2-digit' })}</strong></div><div className="upcoming-copy"><strong>{duty.shift} shift</strong><span><DutyTime duty={duty} /></span></div><span className="upcoming-weekday">{dateLabel(duty.dutyDate, { weekday: 'short' })}</span><span className="status-pill status-upcoming">{dutyStatus(duty, today)}</span></div>)}</div> : <EmptyState title="Nothing scheduled yet" text="Upcoming assignments from your admin will show up here." />}
         </section>
         <section className="panel profile-panel"><div className="panel-heading"><div><h2>Your profile</h2><p>Your account details</p></div><div className="form-heading-icon"><span className="avatar">{user.name.slice(0, 1)}</span></div></div><div className="profile-details"><div><span>FULL NAME</span><strong>{user.name}</strong></div><div><span>EMAIL ADDRESS</span><strong>{user.email}</strong></div><div><span>MOBILE NUMBER</span><strong>{user.mobile || 'Not provided'}</strong></div><div><span>EMPLOYEE ID</span><strong className="code-text">{user.employeeId}</strong></div></div><div className="profile-foot"><span className="status-pill status-active"><i />Account active</span><span>Contact your admin to update details</span></div></section>
       </div>
-      {past.length > 0 && <section className="panel past-panel"><div className="panel-heading"><div><h2>Recently completed</h2><p>Your latest previous duties</p></div></div><div className="past-list">{past.map((duty) => <div className="past-item" key={duty._id}><span className="past-date">{dateLabel(duty.dutyDate)}</span><span className="shift-pill">{duty.shift}</span><DutyTime duty={duty} /></div>)}</div></section>}
+      {past.length > 0 && <section className="panel past-panel"><div className="panel-heading"><div><h2>Recently completed</h2><p>Your latest previous duties</p></div></div><div className="past-list">{past.map((duty) => <div className="past-item" key={duty._id}><span className="past-date">{dateLabel(duty.dutyDate)}</span><span className="shift-pill">{duty.shift}</span><DutyTime duty={duty} /><span className="status-pill status-completed">{dutyStatus(duty, today)}</span></div>)}</div></section>}
     </>}
   </div>;
 }
