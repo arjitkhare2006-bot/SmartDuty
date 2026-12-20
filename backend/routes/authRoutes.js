@@ -1,0 +1,34 @@
+const express = require('express');
+const { body, validationResult } = require('express-validator');
+const { registerEmployee, registerAdmin, login, me } = require('../controllers/authController');
+const { authenticate } = require('../middleware/auth');
+
+const router = express.Router();
+const validate = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) return res.status(400).json({ message: errors.array()[0].msg });
+  next();
+};
+const nameRule = body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2–100 characters');
+const emailRule = body('email').trim().isEmail().withMessage('Enter a valid email address').normalizeEmail();
+const passwordRule = body('password').isLength({ min: 8, max: 128 }).withMessage('Password must be at least 8 characters');
+
+router.post('/admin/register', [nameRule, emailRule, passwordRule, body('registrationKey').isString().notEmpty(), validate], registerAdmin);
+router.post('/admin/login', [emailRule, passwordRule, validate], (req, res, next) => {
+  req.body.role = 'admin';
+  login(req, res, next);
+});
+router.post('/register', [
+  nameRule,
+  emailRule,
+  passwordRule,
+  body('mobile').optional({ values: 'falsy' }).trim().isLength({ max: 30 }),
+  validate
+], registerEmployee);
+router.post('/login', [emailRule, passwordRule, validate], (req, res, next) => {
+  req.body.role = 'employee';
+  login(req, res, next);
+});
+router.get('/me', authenticate, me);
+
+module.exports = router;
